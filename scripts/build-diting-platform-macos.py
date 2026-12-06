@@ -59,6 +59,9 @@ def main():
     (out / 'build.log').write_text(result.stdout + result.stderr)
     if result.returncode:
         raise SystemExit(result.stderr)
+    print('ARMDT command:', ' '.join(command), flush=True)
+    shown = subprocess.run(['xcrun', 'vtool', '-show-build', str(obj)], capture_output=True, text=True, env=env)
+    print('ARMDT object build:', shown.stdout or shown.stderr, flush=True)
     archive = out / 'libArmDTPlatform.a'
     archive.unlink(missing_ok=True)
     subprocess.run(['xcrun', 'libtool', '-static', '-o', str(archive), str(obj)], check=True, env=env)
