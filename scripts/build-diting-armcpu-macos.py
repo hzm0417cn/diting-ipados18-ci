@@ -50,6 +50,9 @@ def main():
     if result.returncode:
         raise SystemExit(result.stderr)
     archive = out / 'libArmCpu.a'
+    # libtool appends to an existing archive: an earlier host build in the same
+    # directory would keep its macOS object first and the kernel link would pick it.
+    archive.unlink(missing_ok=True)
     subprocess.run(['xcrun', 'libtool', '-static', '-o', str(archive), str(obj)], check=True, env=env)
     report = {'host': platform.machine(), 'target': target, 'darwin_major': int(darwin),
         'build_tree': str(tree),
