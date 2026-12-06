@@ -950,7 +950,7 @@ if [ "${XNU_SOURCE_CORECRYPTO14:-0}" = 1 ]; then
     KERNEL_ARCHIVE_DEPENDENCIES="$KERNEL_ARCHIVE_DEPENDENCIES $ARMVIRT_ARCHIVE"
   fi
   if [ "$ARM_DT_PLATFORM" = 1 ]; then
-    ARM_DT_ARCHIVE=$ROOT/build/armdt-platform/libArmDTPlatform.a
+    ARM_DT_ARCHIVE=$ROOT/build/armdt-platform/ArmDTPlatform.o
     test -f "$ARM_DT_ARCHIVE"
     KERNEL_EXTRA_ARCHIVES="$KERNEL_EXTRA_ARCHIVES -Wl,-force_load,$ARM_DT_ARCHIVE"
     KERNEL_ARCHIVE_DEPENDENCIES="$KERNEL_ARCHIVE_DEPENDENCIES $ARM_DT_ARCHIVE"
@@ -1124,7 +1124,7 @@ if [ "$DITING_ADRENO_PLATFORM" = 1 ]; then
   test -f "$ROOT/build/diting-adreno/libDitingAdrenoPlatform.a"
 fi
 if [ "$ARM_DT_PLATFORM" = 1 ] && [ "${XNU_SOURCE_CORECRYPTO14:-0}" != 1 ]; then
-  ARM_DT_ARCHIVE=$ROOT/build/armdt-platform/libArmDTPlatform.a
+  ARM_DT_ARCHIVE=$ROOT/build/armdt-platform/ArmDTPlatform.o
   test -f "$ARM_DT_ARCHIVE"
   PLATFORM_ARCHIVES="-L$KERNEL_SDKROOT/usr/local/lib/kernel -lfirehose_kernel -Wl,-force_load,$ARM_DT_ARCHIVE"
   PLATFORM_DEPENDENCIES=$ARM_DT_ARCHIVE
