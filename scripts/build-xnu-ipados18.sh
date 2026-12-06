@@ -1289,6 +1289,11 @@ for argument in sys.argv[1:]:
         seen.add(key)
 PY_OBJECT_FLAGS
 python3 "$(dirname "$0")/retag-component-archives.py" "$ROOT/build" || true
+# Force every link input to the iOS platform: archives built earlier in this run
+# can carry macOS LC_BUILD_VERSION members that ld64 refuses for the kernel.
+for artifact in "$ROOT"/build/*/lib*.a "$ROOT"/build/*/*.o; do
+  [ -f "$artifact" ] && python3 scripts/patch-object-platform.py "$artifact"
+done
 make -C .cache/xnu-work "${XNU_BUILD_TARGET:-build}" SDKROOT="${XNU_SDKROOT:-iphoneos}" ARCH_CONFIGS=ARM64 \
   MACHINE_CONFIGS=DITING KERNEL_CONFIGS=DEVELOPMENT \
   ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64 LARGE_MEMORY_DEFINE=-UARM_LARGE_MEMORY \
