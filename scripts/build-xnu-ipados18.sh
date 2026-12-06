@@ -956,6 +956,11 @@ if [ "${XNU_SOURCE_CORECRYPTO14:-0}" = 1 ]; then
     KERNEL_ARCHIVE_DEPENDENCIES="$KERNEL_ARCHIVE_DEPENDENCIES $ARM_DT_ARCHIVE"
   fi
   if [ "${XNU_ARMCPU:-0}" = 1 ]; then
+    # Rebuild immediately before the link: an earlier host-side step can leave a
+    # macOS object first inside the archive and ld then refuses the iOS kernel.
+    rm -rf "$ROOT/build/armcpu"
+    python3 "$DITING_NATIVE_DRIVER_SOURCE/scripts/build-diting-armcpu-macos.py" \
+      --tree "$ROOT" --skip-image-verification
     ARMCPU_ARCHIVE=$ROOT/build/armcpu/libArmCpu.a
     test -f "$ARMCPU_ARCHIVE"
     KERNEL_EXTRA_ARCHIVES="$KERNEL_EXTRA_ARCHIVES -Wl,-force_load,$ARMCPU_ARCHIVE"
