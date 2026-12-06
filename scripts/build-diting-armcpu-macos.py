@@ -27,7 +27,7 @@ def main():
     tree = args.tree.resolve()
     if platform.system() != 'Darwin' and platform.system() != 'Linux':
         raise SystemExit('This continuation uses the Intel macOS toolchain')
-    out = tree / 'build/armcpu'
+    out = tree / 'build/armcpu-link'
     out.mkdir(parents=True, exist_ok=True)
     source = DEVICE / 'drivers/ArmCpu/ArmCpu.cpp'
     framework = tree / '.cache/fakeroot/System/Library/Frameworks/Kernel.framework/Versions/A'

@@ -961,7 +961,12 @@ if [ "${XNU_SOURCE_CORECRYPTO14:-0}" = 1 ]; then
     rm -rf "$ROOT/build/armcpu"
     python3 "$DITING_NATIVE_DRIVER_SOURCE/scripts/build-diting-armcpu-macos.py" \
       --tree "$ROOT" --skip-image-verification
-    ARMCPU_ARCHIVE=$ROOT/build/armcpu/libArmCpu.a
+    # A host-side build may already own build/armcpu; compile the linked archive
+    # in its own directory so the kernel always sees an iOS object.
+    rm -rf "$ROOT/build/armcpu-link"
+    python3 "$DITING_NATIVE_DRIVER_SOURCE/scripts/build-diting-armcpu-macos.py" \
+      --tree "$ROOT" --skip-image-verification
+    ARMCPU_ARCHIVE=$ROOT/build/armcpu-link/libArmCpu.a
     test -f "$ARMCPU_ARCHIVE"
     KERNEL_EXTRA_ARCHIVES="$KERNEL_EXTRA_ARCHIVES -Wl,-force_load,$ARMCPU_ARCHIVE"
     KERNEL_ARCHIVE_DEPENDENCIES="$KERNEL_ARCHIVE_DEPENDENCIES $ARMCPU_ARCHIVE"
@@ -1124,7 +1129,12 @@ if [ "$ARM_DT_PLATFORM" = 1 ] && [ "${XNU_SOURCE_CORECRYPTO14:-0}" != 1 ]; then
   PLATFORM_ARCHIVES="-L$KERNEL_SDKROOT/usr/local/lib/kernel -lfirehose_kernel -Wl,-force_load,$ARM_DT_ARCHIVE"
   PLATFORM_DEPENDENCIES=$ARM_DT_ARCHIVE
   if [ "${XNU_ARMCPU:-0}" = 1 ]; then
-    ARMCPU_ARCHIVE=$ROOT/build/armcpu/libArmCpu.a
+    # A host-side build may already own build/armcpu; compile the linked archive
+    # in its own directory so the kernel always sees an iOS object.
+    rm -rf "$ROOT/build/armcpu-link"
+    python3 "$DITING_NATIVE_DRIVER_SOURCE/scripts/build-diting-armcpu-macos.py" \
+      --tree "$ROOT" --skip-image-verification
+    ARMCPU_ARCHIVE=$ROOT/build/armcpu-link/libArmCpu.a
     test -f "$ARMCPU_ARCHIVE"
     PLATFORM_ARCHIVES="$PLATFORM_ARCHIVES -Wl,-force_load,$ARMCPU_ARCHIVE"
     PLATFORM_DEPENDENCIES="$PLATFORM_DEPENDENCIES $ARMCPU_ARCHIVE"
