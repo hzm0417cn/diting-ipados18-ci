@@ -51,8 +51,12 @@ def main():
         raise SystemExit(result.stderr)
     # The kernel link refuses mixed platforms. Whatever SDK xcrun resolved, stamp
     # the object as iOS 18 before archiving so ld sees one platform everywhere.
+    stamped = out / 'ArmCpu.ios.o'
+    if stamped.exists():
+        stamped.unlink()
     subprocess.run(['xcrun', 'vtool', '-set-build-version', 'ios', '18.0', '18.0',
-                    '-replace', '-output', str(obj), str(obj)], check=True, env=env)
+                    '-replace', '-output', str(stamped), str(obj)], check=True, env=env)
+    shutil.move(str(stamped), str(obj))
     platform_report = subprocess.run(['xcrun', 'vtool', '-show-build', str(obj)],
                                      capture_output=True, text=True, env=env).stdout
     print(platform_report)
