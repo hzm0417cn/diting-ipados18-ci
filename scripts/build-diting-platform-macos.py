@@ -60,6 +60,7 @@ def main():
     if result.returncode:
         raise SystemExit(result.stderr)
     archive = out / 'libArmDTPlatform.a'
+    archive.unlink(missing_ok=True)
     subprocess.run(['xcrun', 'libtool', '-static', '-o', str(archive), str(obj)], check=True, env=env)
     report = {'host': platform.machine(), 'target': target,
         'source': str(source), 'archive': str(archive),
