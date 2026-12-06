@@ -54,17 +54,6 @@ def main():
         raise SystemExit(result.stderr)
     # The kernel link refuses mixed platforms. Whatever SDK xcrun resolved, stamp
     # the object as iOS 18 before archiving so ld sees one platform everywhere.
-    before = subprocess.run(['xcrun', 'vtool', '-show-build', str(obj)], capture_output=True, text=True, env=env)
-    print('ARMCPU platform before stamp:\n' + (before.stdout or before.stderr), flush=True)
-    stamped = out / 'ArmCpu.ios.o'
-    if stamped.exists():
-        stamped.unlink()
-    subprocess.run(['xcrun', 'vtool', '-set-build-version', 'ios', '18.0', '18.0',
-                    '-replace', '-output', str(stamped), str(obj)], check=True, env=env)
-    shutil.move(str(stamped), str(obj))
-    platform_report = subprocess.run(['xcrun', 'vtool', '-show-build', str(obj)],
-                                     capture_output=True, text=True, env=env).stdout
-    print(platform_report)
     archive = out / 'libArmCpu.a'
     # libtool appends to an existing archive: an earlier host build in the same
     # directory would keep its macOS object first and the kernel link would pick it.
@@ -74,7 +63,7 @@ def main():
         'build_tree': str(tree),
         'source': str(source), 'archive': str(archive),
         'image_verification': 'skipped by request',
-        'command': command, 'runtime_qualified': False, 'object_platform': platform_report,
+        'command': command, 'runtime_qualified': False,
         'hardware_access': 'DT GICv3 redistributors, EL1 virtual timer, PSCI CPU_ON/CPU_OFF'}
     (out / 'build-report.json').write_text(json.dumps(report, indent=2) + '\n')
     export = DEVICE / 'mac-build/armcpu'
