@@ -45,12 +45,17 @@ def main():
         '-DARM64_BOARD_CONFIG_DITING=1', '-DDITING_DARWIN_MAJOR=' + darwin, '-Xclang', '-target-feature', '-Xclang', '+pan',
         '-I' + str(framework / 'PrivateHeaders'), '-I' + str(framework / 'Headers'),
         '-Wno-deprecated-declarations', '-c', str(source), '-o', str(obj)]
+    print('ARMCPU command:', ' '.join(command), flush=True)
+    print('ARMCPU DEVELOPER_DIR:', env.get('DEVELOPER_DIR'), 'SDKROOT:', env.get('SDKROOT'),
+          'target:', target, 'sdk:', sdk, flush=True)
     result = subprocess.run(command, capture_output=True, text=True, env=env)
     (out / 'build.log').write_text(result.stdout + result.stderr)
     if result.returncode:
         raise SystemExit(result.stderr)
     # The kernel link refuses mixed platforms. Whatever SDK xcrun resolved, stamp
     # the object as iOS 18 before archiving so ld sees one platform everywhere.
+    before = subprocess.run(['xcrun', 'vtool', '-show-build', str(obj)], capture_output=True, text=True, env=env)
+    print('ARMCPU platform before stamp:\n' + (before.stdout or before.stderr), flush=True)
     stamped = out / 'ArmCpu.ios.o'
     if stamped.exists():
         stamped.unlink()
